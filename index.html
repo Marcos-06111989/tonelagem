@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Capacidade de Dobra</title>
+<meta name="claude:search" content="Calculadora de capacidade de dobra para dobradeiras, com tonelagem e comprimento útil editáveis. Mostra a espessura máxima e a força necessária em aço carbono e inox para comprimentos de 3000 a 500 mm. Layout em azul-marinho e amarelo, com tabelas e destaques de sobrecarga.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,400;0,500;0,600;0,700;0,800;1,800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: técnico, direto, de engenheiro de aplicação ajudando o vendedor
+   IDEA: a ficha de capacidade colada na lateral da máquina
+   PICTURE: o quadro de espessura máxima por comprimento, grande, logo abaixo dos controles
+   COLOUR and TYPE: WV Navy base, amarelo só sobre navy, cinza WV para apoio, vermelho só para sobrecarga; Montserrat
+   LAYOUT: faixa navy com logo e controles; quadro-resumo; consulta rápida; tabela detalhada; notas */
+:root{color-scheme:light dark;--navy:#0A1F3B;--yel:#F8C000;--gray:#C8D0E0;--red:#BC3C3C;
+--bg:light-dark(#ffffff,#071628);--ink:light-dark(#0A1F3B,#eef1f7);--mut:light-dark(#4a5a73,#a9b5cc);
+--line:light-dark(#C8D0E0,#22385a);--zeb:light-dark(#f2f4f9,#0c2140);--warn:light-dark(#dfe4ee,#1c3358);--bad:light-dark(#f6d8d8,#4a1d22);--badink:light-dark(#9c2626,#ffb4b4)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Montserrat,Arial,Helvetica,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,48px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+h2{font-size:clamp(20px,2.4vw,26px);line-height:1.1;margin:0 0 6px;font-weight:800;text-transform:uppercase;letter-spacing:-.01em}
+.sub{color:var(--mut);margin:0 0 18px;font-size:14px;max-width:70ch}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th{background:var(--navy);color:#fff;font-weight:700;font-size:13px;padding:10px 8px;text-align:center;white-space:nowrap}
+td{padding:9px 8px;text-align:center;border-bottom:1px solid var(--line);white-space:nowrap}
+tbody tr:nth-child(even) td{background:var(--zeb)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--navy);color:#fff}
+.brand{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.brand svg{width:clamp(120px,16vw,170px);height:auto;color:var(--yel);flex:none}
+h1{font-size:clamp(26px,4vw,44px);line-height:1.05;margin:0;font-weight:800;text-transform:uppercase;text-wrap:balance}
+.lead{color:var(--gray);margin:10px 0 0;font-size:15px;max-width:60ch}
+.ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin-top:28px}
+.ctl label{display:block;font-size:13px;color:var(--gray);font-weight:600;margin-bottom:6px}
+.ctl input{width:100%;font:700 22px Montserrat,Arial,sans-serif;color:var(--navy);background:#fff;border:2px solid transparent;border-radius:10px;padding:8px 12px;min-height:48px}
+.ctl input:focus-visible,.seg button:focus-visible,.mat button:focus-visible,.qk input:focus-visible,.qk select:focus-visible,details summary:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+.unit{position:relative}.unit span{position:absolute;right:12px;top:50%;transform:translateY(-50%);color:#4a5a73;font-weight:600;font-size:14px;pointer-events:none}
+.seg{display:flex;border:2px solid var(--yel);border-radius:999px;overflow:hidden;min-height:48px}
+.seg button{flex:1;border:0;background:transparent;color:#fff;font:700 15px Montserrat,Arial,sans-serif;cursor:pointer;min-height:44px}
+.seg button[aria-pressed=true]{background:var(--yel);color:var(--navy)}
+details.adv{margin-top:16px;color:var(--gray);font-size:14px}
+details.adv summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+</style>
+<header class="top band"><div class="wrap">
+  <div class="brand">
+    <div><h1>Capacidade de dobra</h1>
+    <p class="lead">Informe a tonelagem e o comprimento útil da dobradeira. A tabela mostra a maior espessura que ela dobra a 90° em cada comprimento.</p></div>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2504 629" role="img" aria-label="Weld Vision"><path fill="currentColor" fill-rule="evenodd" d="M2171 561C2146 524 2125 494 2125 494C2125 494 2100 523 2070 559C2040 595 2015 623 2015 623C2015 622 2015 588 2016 546C2016 505 2017 470 2017 470C2016 470 1897 516 1846 537L1842 538L1844 535C1858 516 1937 405 1937 405C1936 405 1894 402 1843 398C1792 395 1748 392 1747 392C1746 392 1776 377 1821 356L1897 320L949 320L1 320L1 314L1 307L946 307L1891 306L1834 274C1802 255 1770 237 1763 233L1750 225L1842 226C1920 226 1935 226 1935 225C1934 224 1917 193 1895 155C1874 117 1856 86 1855 84C1854 82 1852 81 1949 128C1985 146 2014 160 2014 160C2015 160 2018 125 2022 82C2027 40 2030 5 2031 4C2031 3 2044 20 2077 69C2111 119 2123 135 2123 134C2124 133 2149 104 2179 69C2208 34 2233 5 2233 5C2233 6 2233 40 2232 82C2231 124 2231 158 2231 158C2231 159 2270 144 2318 125C2366 107 2405 91 2405 92C2405 92 2384 121 2358 158C2332 194 2311 224 2311 224C2312 224 2496 237 2501 237C2502 237 2467 254 2423 275C2379 295 2342 312 2342 313C2341 313 2364 327 2392 343C2420 359 2456 380 2471 388L2498 404L2405 403L2312 403L2353 474C2375 513 2393 546 2394 546C2394 547 2380 540 2299 501C2263 483 2234 469 2233 469C2233 469 2230 503 2226 545C2221 587 2218 622 2217 624C2217 627 2215 625 2171 561ZM664 565C624 562 592 553 559 536C551 532 544 529 544 528C544 528 555 517 568 505C580 493 593 481 596 479L601 474L609 480C620 487 637 496 649 500C673 507 698 507 705 500C710 495 703 491 676 483C621 467 600 453 595 428C588 391 628 358 691 350C742 343 797 351 835 369L843 374L822 397C811 410 801 421 800 422C798 424 798 424 785 418C763 407 748 403 732 403C721 404 717 405 716 410C714 416 723 421 750 429C804 444 823 459 825 486C828 525 781 558 714 565C704 566 673 566 664 565ZM1141 563C1054 556 1002 517 1004 461C1007 402 1067 357 1156 346C1170 344 1212 344 1226 346C1293 354 1339 382 1351 423C1353 432 1353 454 1350 464C1338 511 1287 548 1218 559C1197 563 1162 565 1141 563ZM161 560C161 558 108 353 108 352C108 352 134 352 166 352L224 352L224 355C231 387 239 443 240 460L240 466L246 455C254 439 259 432 287 391L314 352L378 352C413 352 441 352 441 353C441 353 402 400 354 457L266 560L214 561C173 561 162 561 161 560ZM402 559C402 558 416 510 432 454L461 352L520 352C570 352 579 352 579 353C579 354 565 401 549 458L520 561L461 561L402 561L402 559ZM863 456L893 352L952 352C999 352 1011 352 1011 353C1011 354 997 401 981 458L952 561L892 561L833 561L863 456ZM1372 462C1387 407 1401 360 1401 357L1403 352L1462 352L1521 352L1540 387C1568 438 1571 443 1576 458C1577 459 1577 460 1578 460C1578 459 1585 435 1593 406L1609 352L1667 352L1725 352L1724 354C1724 355 1711 402 1695 458L1665 560L1606 561L1547 561L1524 517C1510 493 1497 469 1494 464C1491 458 1489 454 1488 454C1488 455 1487 459 1486 464C1484 477 1471 528 1461 559C1461 561 1457 561 1402 561L1343 561L1372 462ZM1192 492C1211 488 1227 478 1234 464C1237 457 1238 443 1234 436C1219 408 1160 405 1132 431C1116 445 1115 468 1129 481C1135 486 1144 491 1153 492C1162 494 1182 494 1192 492ZM2168 417C2170 399 2172 384 2172 383C2173 383 2188 390 2207 399C2226 409 2241 416 2242 416C2242 416 2234 402 2225 386C2215 369 2208 355 2207 354C2207 353 2215 353 2247 354C2283 354 2287 354 2286 353C2285 352 2269 343 2252 333C2234 323 2220 314 2220 314C2220 314 2235 306 2254 298C2291 281 2290 281 2289 281C2289 280 2270 279 2248 278C2226 276 2208 275 2207 275C2207 275 2215 262 2226 246C2238 230 2247 217 2247 217C2246 217 2187 240 2172 246C2171 246 2171 241 2171 213C2172 194 2172 179 2172 179C2171 179 2161 191 2148 207C2135 222 2124 235 2124 235C2124 236 2114 223 2104 207C2093 191 2084 178 2083 178C2083 179 2081 194 2079 212C2077 230 2076 246 2075 246C2075 246 2060 239 2041 230C2022 220 2007 213 2006 213C2006 213 2014 227 2024 244C2033 261 2041 275 2041 275C2041 275 2023 275 2000 275C1972 275 1960 275 1961 276C1962 276 1977 285 1995 296C2013 306 2028 315 2028 315C2028 315 2012 323 1993 331C1975 340 1959 348 1959 348C1959 348 2038 354 2041 354C2042 354 2033 367 2021 383C2010 398 2001 411 2001 412C2002 412 2018 406 2039 398C2059 390 2076 383 2077 383C2077 383 2077 398 2076 417L2076 450L2078 448C2079 446 2090 433 2102 419L2124 393L2128 398C2129 400 2138 413 2148 427C2157 440 2164 451 2165 451C2165 451 2167 435 2168 417ZM192 281C191 277 154 50 154 48C154 46 292 46 292 48C294 55 301 140 301 157C301 168 302 177 302 176C302 176 321 147 344 112L384 47L442 47L500 47L500 50C501 52 505 81 509 114C513 148 517 176 517 176C518 176 522 168 526 159C532 147 544 127 564 94L594 48L669 47C711 47 745 47 745 48C745 48 708 101 663 166L582 283L509 283L436 283L436 281C435 279 419 156 419 153C419 153 416 158 413 166C404 184 401 189 366 239L336 283L264 283L192 283L192 281ZM708 282C708 281 723 228 741 164L775 48L911 47C986 47 1048 47 1048 48C1048 48 1044 62 1040 79C1035 95 1031 109 1031 110C1031 110 1002 110 966 110L901 110L897 121C895 127 894 132 894 133C894 134 907 134 955 134C989 134 1016 134 1016 134C1016 134 1012 148 1008 164L999 192L938 193L877 193L875 200C871 215 870 217 870 218C870 219 902 219 940 219C995 219 1011 219 1011 220C1011 221 1007 235 1002 252L994 283L851 283C737 283 708 283 708 282ZM1054 279C1055 276 1070 223 1088 161L1120 47L1194 47L1268 47L1245 127C1232 171 1222 207 1221 208C1221 210 1224 210 1283 210C1337 210 1344 210 1344 212C1343 212 1339 228 1333 246C1328 265 1324 280 1323 281C1323 283 1316 283 1188 283L1053 283L1054 279ZM1361 279C1362 276 1377 223 1395 161L1428 47L1500 47C1623 47 1655 50 1696 66C1751 87 1779 122 1774 163C1767 224 1694 268 1584 278C1550 282 1534 282 1448 283L1360 283L1361 279ZM1566 209C1602 203 1624 187 1628 165C1632 144 1617 128 1589 121C1579 119 1553 116 1552 118C1552 118 1546 139 1538 164C1531 189 1525 210 1525 211C1524 213 1551 212 1566 209Z"/></svg>
+  </div>
+  <div class="ctl">
+    <div><label for="cap">Tonelagem da máquina</label><div class="unit"><input id="cap" type="number" inputmode="decimal" min="1" step="1" value="30"><span>t</span></div></div>
+    <div><label for="mesa">Comprimento útil</label><div class="unit"><input id="mesa" type="number" inputmode="numeric" min="100" step="50" value="3000"><span>mm</span></div></div>
+    <div><label id="vlab">Abertura da matriz</label><div class="seg" role="group" aria-labelledby="vlab"><button type="button" data-v="8" aria-pressed="false">V = 8 × S</button><button type="button" data-v="10" aria-pressed="true">V = 10 × S</button></div></div>
+  </div>
+  <details class="adv"><summary>Parâmetros avançados</summary>
+    <div class="ctl" style="margin-top:8px">
+      <div><label for="rmc">Rm aço carbono</label><div class="unit"><input id="rmc" type="number" value="450"><span>N/mm²</span></div></div>
+      <div><label for="rmi">Rm inox 304</label><div class="unit"><input id="rmi" type="number" value="700"><span>N/mm²</span></div></div>
+      <div><label for="tool">Limite do ferramental</label><div class="unit"><input id="tool" type="number" value="100"><span>t/m</span></div></div>
+      <div><label for="marg">Margem de uso recomendada</label><div class="unit"><input id="marg" type="number" min="50" max="100" value="80"><span>%</span></div></div>
+    </div>
+  </details>
+</div></header>
+
+<style>
+.res td:first-child,.res th:first-child{text-align:left;padding-left:14px}
+.res td{font-size:clamp(18px,2.4vw,26px);font-weight:800;padding:16px 8px}
+.res td:first-child{font-size:15px;font-weight:700}
+.res td small{display:block;font-size:12px;font-weight:500;color:var(--mut)}
+.res td.na{color:var(--mut);font-size:13px;font-weight:600}
+</style>
+<section class="band"><div class="wrap">
+  <h2>Espessura máxima por comprimento</h2>
+  <p class="sub" id="ressub"></p>
+  <div class="scroll"><table class="res" id="res"></table></div>
+</div></section>
+
+<style>
+.qk{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px;align-items:end}
+.qk label{display:block;font-size:13px;font-weight:600;color:var(--mut);margin-bottom:6px}
+.qk input,.qk select{width:100%;font:600 17px Montserrat,Arial,sans-serif;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:10px;padding:8px 12px;min-height:48px}
+.out{background:var(--navy);color:#fff;border-radius:14px;padding:16px 20px;display:flex;gap:24px;flex-wrap:wrap;align-items:baseline;margin-top:16px}
+.out b{color:var(--yel);font-size:clamp(28px,4vw,40px);font-weight:800;line-height:1}
+.out span{font-size:14px;color:var(--gray)}.out .st{font-weight:700;font-size:15px;color:#fff}
+.out .st.no{color:#ffb4b4}
+.meter{height:10px;background:#22385a;border-radius:6px;overflow:hidden;flex:1 1 200px;align-self:center}
+.meter i{display:block;height:100%;background:var(--yel)}.meter i.no{background:var(--red)}
+</style>
+<section class="band" style="padding-top:0"><div class="wrap">
+  <h2>Consulta rápida</h2>
+  <p class="sub">Para responder ao cliente na hora: material, espessura e comprimento da peça.</p>
+  <div class="qk">
+    <div><label for="qm">Material</label><select id="qm"><option value="c">Aço carbono</option><option value="i">Inox AISI 304</option></select></div>
+    <div><label for="qs">Espessura (mm)</label><input id="qs" type="number" inputmode="decimal" step="0.1" min="0.3" value="3"></div>
+    <div><label for="ql">Comprimento da dobra (mm)</label><input id="ql" type="number" inputmode="numeric" step="10" min="10" value="1500"></div>
+  </div>
+  <div class="out" id="qo" aria-live="polite"></div>
+</div></section>
+
+<style>
+.mat{display:inline-flex;border:2px solid var(--navy);border-radius:999px;overflow:hidden;margin-bottom:14px}
+:root[data-theme=dark] .mat{border-color:var(--gray)}
+.mat button{border:0;background:transparent;color:var(--ink);font:700 14px Montserrat,Arial,sans-serif;padding:0 18px;min-height:44px;cursor:pointer}
+.mat button[aria-pressed=true]{background:var(--navy);color:#fff}
+.det td.w{background:var(--warn)!important}
+.det td.x{background:var(--bad)!important;color:var(--badink);font-weight:700}
+.det td.off{color:var(--mut);font-size:12px}
+.det td:nth-child(1),.det td:nth-child(5){font-weight:700}
+.leg{display:flex;gap:18px;flex-wrap:wrap;font-size:13px;color:var(--mut);margin-top:12px}
+.leg i{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:6px;border:1px solid var(--line)}
+</style>
+<section class="band" style="padding-top:0"><div class="wrap">
+  <h2>Força necessária por espessura</h2>
+  <p class="sub" id="detsub"></p>
+  <div class="mat" role="group" aria-label="Material"><button type="button" data-m="c" aria-pressed="true">Aço carbono</button><button type="button" data-m="i" aria-pressed="false">Inox AISI 304</button></div>
+  <div class="scroll"><table class="det" id="det"></table></div>
+  <div class="leg"><span><i style="background:var(--warn)"></i><span id="lgw">Acima da margem recomendada</span></span><span><i style="background:var(--bad)"></i>Acima da capacidade da máquina ou do ferramental</span></div>
+</div></section>
+
+<style>
+.notes{background:var(--zeb);border-top:4px solid var(--navy)}
+.notes ul{margin:0;padding-left:18px;font-size:14px;color:var(--mut);max-width:80ch}.notes li{margin:4px 0}
+.notes p{margin:16px 0 0;font-size:13px;color:var(--mut)}
+</style>
+<section class="band notes"><div class="wrap">
+  <h2>Como é calculado</h2>
+  <ul>
+    <li>Dobra no ar a 90°: F (t/m) = 1,42 × Rm × S² ÷ V ÷ 9,81, com V = 8 ou 10 × espessura (abertura exata, sem arredondar para a matriz comercial).</li>
+    <li>Força total = força por metro × comprimento da dobra. Aba mínima ≈ 0,7 × V; raio interno ≈ 0,16 × V.</li>
+    <li>A espessura máxima respeita três limites: tonelagem da máquina, comprimento útil e carga do ferramental (t/m). Em peças curtas, o ferramental costuma limitar antes da máquina.</li>
+    <li>Valores teóricos de referência. Lote do material, ângulo, raio do punção e desgaste alteram a força real. Confirme a aplicação com a equipe técnica antes de fechar a proposta.</li>
+  </ul>
+  <p>Weld Vision · Departamento de Corte e Dobra</p>
+</div></section>
+
+<script>
+{
+const LEN=[3000,2500,2000,1500,1000,500];
+const TH=[0.8,1,1.2,1.5,2,2.5,3,4,5,6,8,10,12,15,20];
+const $=id=>document.getElementById(id);
+const f1=n=>n.toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:1});
+const KEY='wv-dobra-v1';
+let st={cap:30,mesa:3000,k:10,rmc:450,rmi:700,tool:100,marg:80,mat:'c',qm:'c',qs:3,ql:1500};
+try{Object.assign(st,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+const num=(id,def)=>{const v=parseFloat($(id).value);return isFinite(v)&&v>0?v:def};
+const rm=m=>m==='c'?st.rmc:st.rmi;
+const fm=(s,m)=>1.42*rm(m)*s*s/(st.k*s)/9.81;
+const ok=(s,L,m)=>L<=st.mesa&&fm(s,m)*L/1000<=st.cap&&fm(s,m)<=st.tool;
+function maxS(L,m){let b=null;for(const s of TH)if(ok(s,L,m))b=s;return b}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
+function read(){
+  st.cap=num('cap',st.cap);st.mesa=num('mesa',st.mesa);st.rmc=num('rmc',st.rmc);st.rmi=num('rmi',st.rmi);
+  st.tool=num('tool',st.tool);st.marg=Math.min(100,num('marg',st.marg));
+  st.qm=$('qm').value;st.qs=num('qs',st.qs);st.ql=num('ql',st.ql);
+}
+function render(){
+  const capT=f1(st.cap).replace(',0','');
+  $('ressub').textContent=`Dobradeira de ${capT} t com ${st.mesa.toLocaleString('pt-BR')} mm úteis, matriz V = ${st.k} × S. Abaixo de cada espessura, a força total que a dobra exige.`;
+  const head='<thead><tr><th>Material</th>'+LEN.map(L=>`<th>${L.toLocaleString('pt-BR')} mm</th>`).join('')+'</tr></thead>';
+  const row=(m,name)=>'<tr><td>'+name+'</td>'+LEN.map(L=>{
+    if(L>st.mesa)return '<td class="na">Excede a mesa</td>';
+    const s=maxS(L,m);if(s===null)return '<td class="na">Abaixo de 0,8 mm</td>';
+    const top=s===TH[TH.length-1]?'≥ ':'';
+    return `<td>${top}${f1(s)} mm<small>${f1(fm(s,m)*L/1000)} t</small></td>`}).join('')+'</tr>';
+  $('res').innerHTML=head+'<tbody>'+row('c','Aço carbono')+row('i','Inox AISI 304')+'</tbody>';
+  const nm=st.mat==='c'?`aço carbono (Rm ${st.rmc} N/mm²)`:`inox AISI 304 (Rm ${st.rmi} N/mm²)`;
+  $('detsub').textContent=`Força total em toneladas, por espessura e comprimento, em ${nm}.`;
+  $('lgw').textContent=`Acima de ${st.marg}% da capacidade (zona de atenção)`;
+  const dh='<thead><tr><th>Espessura (mm)</th><th>Matriz V (mm)</th><th>Aba mín. (mm)</th><th>Raio int. (mm)</th><th>Força (t/m)</th>'+LEN.map(L=>`<th>${L.toLocaleString('pt-BR')} mm</th>`).join('')+'</tr></thead>';
+  const rows=TH.map(s=>{const V=st.k*s,F=fm(s,st.mat);
+    const fc=F>st.tool?' class="x"':'';
+    return `<tr><td>${f1(s)}</td><td>${f1(V).replace(',0','')}</td><td>${f1(0.7*V)}</td><td>${f1(0.16*V)}</td><td${fc}>${f1(F)}</td>`+LEN.map(L=>{
+      if(L>st.mesa)return '<td class="off">—</td>';
+      const t=F*L/1000;const c=(t>st.cap||F>st.tool)?'x':(t>st.cap*st.marg/100?'w':'');
+      return `<td class="${c}">${f1(t)}</td>`}).join('')+'</tr>'}).join('');
+  $('det').innerHTML=dh+'<tbody>'+rows+'</tbody>';
+  // consulta rápida
+  const F=fm(st.qs,st.qm),t=F*st.ql/1000,p=t/st.cap*100;
+  let msg,bad=false;
+  if(st.ql>st.mesa){msg='Comprimento maior que a mesa da máquina';bad=true}
+  else if(F>st.tool){msg=`Acima do limite do ferramental (${f1(F)} t/m)`;bad=true}
+  else if(t>st.cap){msg='Acima da capacidade da máquina';bad=true}
+  else if(p>st.marg)msg='Dentro da capacidade, na zona de atenção';
+  else msg='Dentro da capacidade, com folga';
+  $('qo').innerHTML=`<div><b>${f1(t)} t</b><br><span>força necessária</span></div><div><b>${Math.round(p)}%</b><br><span>da capacidade</span></div><div class="meter"><i class="${bad?'no':''}" style="width:${Math.min(100,p)}%"></i></div><div class="st ${bad?'no':''}">${msg}<br><span>V ${f1(st.k*st.qs).replace(',0','')} mm · ${f1(F)} t/m</span></div>`;
+  save();
+}
+function init(){
+  for(const id of ['cap','mesa','rmc','rmi','tool','marg','qs','ql'])$(id).value=st[id];
+  $('qm').value=st.qm;
+  document.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.v===st.k));
+  document.querySelectorAll('.mat button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===st.mat));
+}
+document.addEventListener('input',e=>{if(e.target.matches('input,select')){read();render()}});
+document.querySelectorAll('.seg button').forEach(b=>b.addEventListener('click',()=>{st.k=+b.dataset.v;init();render()}));
+document.querySelectorAll('.mat button').forEach(b=>b.addEventListener('click',()=>{st.mat=b.dataset.m;init();render()}));
+init();render();
+}
+</script>
+</body>
+</html>
