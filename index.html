@@ -79,7 +79,6 @@ details.adv summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;
 </style>
 <section class="band"><div class="wrap">
   <h2>Espessura máxima por comprimento</h2>
-  <p class="sub" id="ressub"></p>
   <div class="scroll"><table class="res" id="res"></table></div>
 </div></section>
 
@@ -119,7 +118,6 @@ details.adv summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;
 </style>
 <section class="band" style="padding-top:0"><div class="wrap">
   <h2>Força necessária por espessura</h2>
-  <p class="sub" id="detsub"></p>
   <div class="mat" role="group" aria-label="Material"><button type="button" data-m="c" aria-pressed="true">Aço carbono</button><button type="button" data-m="i" aria-pressed="false">Inox AISI 304</button></div>
   <div class="scroll"><table class="det" id="det"></table></div>
   <div class="leg"><span><i style="background:var(--warn)"></i><span id="lgw">Acima da margem recomendada</span></span><span><i style="background:var(--bad)"></i>Acima da capacidade da máquina ou do ferramental</span></div>
@@ -128,16 +126,10 @@ details.adv summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;
 <style>
 .notes{background:var(--zeb);border-top:4px solid var(--navy)}
 .notes ul{margin:0;padding-left:18px;font-size:14px;color:var(--mut);max-width:80ch}.notes li{margin:4px 0}
-.notes p{margin:16px 0 0;font-size:13px;color:var(--mut)}
+.notes p{margin:8px 0 0;font-size:13px;color:var(--mut)}.notes .disc{margin:0;font-size:14px;max-width:80ch}
 </style>
 <section class="band notes"><div class="wrap">
-  <h2>Como é calculado</h2>
-  <ul>
-    <li>Dobra no ar a 90°: F (t/m) = 1,42 × Rm × S² ÷ V ÷ 9,81, com V = 8 ou 10 × espessura (abertura exata, sem arredondar para a matriz comercial).</li>
-    <li>Força total = força por metro × comprimento da dobra. Aba mínima ≈ 0,7 × V; raio interno ≈ 0,16 × V.</li>
-    <li>A espessura máxima respeita três limites: tonelagem da máquina, comprimento útil e carga do ferramental (t/m). Em peças curtas, o ferramental costuma limitar antes da máquina.</li>
-    <li>Valores teóricos de referência. Lote do material, ângulo, raio do punção e desgaste alteram a força real. Confirme a aplicação com a equipe técnica antes de fechar a proposta.</li>
-  </ul>
+  <p class="disc">Valores teóricos de referência. Lote do material, ângulo, raio do punção e desgaste alteram a força real. Confirme a aplicação com a equipe técnica antes de fechar a proposta.</p>
   <p>Weld Vision · Departamento de Corte e Dobra</p>
 </div></section>
 
@@ -162,8 +154,7 @@ function read(){
   st.qm=$('qm').value;st.qs=num('qs',st.qs);st.ql=num('ql',st.ql);
 }
 function render(){
-  const capT=f1(st.cap).replace(',0','');
-  $('ressub').textContent=`Dobradeira de ${capT} t com ${st.mesa.toLocaleString('pt-BR')} mm úteis, matriz V = ${st.k} × S. Abaixo de cada espessura, a força total que a dobra exige.`;
+  
   const head='<thead><tr><th>Material</th>'+LEN.map(L=>`<th>${L.toLocaleString('pt-BR')} mm</th>`).join('')+'</tr></thead>';
   const row=(m,name)=>'<tr><td>'+name+'</td>'+LEN.map(L=>{
     if(L>st.mesa)return '<td class="na">Excede a mesa</td>';
@@ -171,8 +162,6 @@ function render(){
     const top=s===TH[TH.length-1]?'≥ ':'';
     return `<td>${top}${f1(s)} mm<small>${f1(fm(s,m)*L/1000)} t</small></td>`}).join('')+'</tr>';
   $('res').innerHTML=head+'<tbody>'+row('c','Aço carbono')+row('i','Inox AISI 304')+'</tbody>';
-  const nm=st.mat==='c'?`aço carbono (Rm ${st.rmc} N/mm²)`:`inox AISI 304 (Rm ${st.rmi} N/mm²)`;
-  $('detsub').textContent=`Força total em toneladas, por espessura e comprimento, em ${nm}.`;
   $('lgw').textContent=`Acima de ${st.marg}% da capacidade (zona de atenção)`;
   const dh='<thead><tr><th>Espessura (mm)</th><th>Matriz V (mm)</th><th>Aba mín. (mm)</th><th>Raio int. (mm)</th><th>Força (t/m)</th>'+LEN.map(L=>`<th>${L.toLocaleString('pt-BR')} mm</th>`).join('')+'</tr></thead>';
   const rows=TH.map(s=>{const V=st.k*s,F=fm(s,st.mat);
